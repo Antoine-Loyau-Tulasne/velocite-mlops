@@ -1,0 +1,4 @@
+# Fins de ligne LF partout (run.sh doit tourner sous Linux : CI, Docker)
+* text=auto eol=lf
+# Données brutes : octets conservés tels quels, sinon l'empreinte md5 change sous Windows
+data/raw/*.csv -text
