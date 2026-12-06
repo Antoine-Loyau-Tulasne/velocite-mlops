@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+
+  chaine-et-tests:
+    name: run.sh + pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installation (versions épinglées)
+        run: pip install -r requirements.txt
+      - name: Chaîne complète (md5, prepare, train, evaluate + porte de qualité)
+        run: ./run.sh
+      - name: Les métriques versionnées sont bien reproduites
+        run: git diff --exit-code metrics.json
+      - name: Tests
+        run: pytest -v
