@@ -155,16 +155,54 @@ ne peut plus être livré sans qu'on le voie.
 
 État : voir le badge en haut de la page.
 
-<!-- CAPTURE_CI -->
+Historique des passages : [onglet Actions](https://github.com/Antoine-Loyau-Tulasne/velocite-mlops/actions).
 
 ## Docker et API
 
-```console
-$ docker compose up -d --build
-$ docker compose ps
-```
+Le poste de développement n'a pas la virtualisation activée dans le BIOS : Docker Desktop
+ne peut pas y tourner. Docker est donc exécuté dans GitHub Actions (workflow
+[`docker.yml`](.github/workflows/docker.yml), à chaque push) : construction de l'image,
+`docker compose up --wait` (attend le healthcheck), puis les appels ci-dessous. Chaque
+appel est vérifié (`grep "HTTP 422"`…) : le workflow échoue si l'API répond autre chose.
+Sortie réelle du [run Docker](https://github.com/Antoine-Loyau-Tulasne/velocite-mlops/actions/workflows/docker.yml) :
 
-<!-- SORTIE_DOCKER -->
+```console
+$ VELOCITE_VERSION=$(cat VERSION) docker compose build
+$ docker compose up -d --wait
+ Container velocite-api Started
+ Container velocite-api Waiting
+ Container velocite-api Healthy
+
+$ docker compose ps
+NAME           IMAGE            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+velocite-api   velocite:1.0.0   "uvicorn app.main:ap…"   api       7 seconds ago   Up 5 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+$ curl -s http://127.0.0.1:8000/health
+{"status":"ok","version":"1.0.0"}
+
+# Sortie de concert, mardi soir de pluie, 3 vélos restants
+$ curl -s -w '
+HTTP %{http_code}
+' -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json"     -d '{"heure":22,"jour_semaine":"mardi","vacances_scolaires":0,"jour_ferie":0,"meteo":"pluie","temperature":9.5,"velos_dispo":3,"evenement_arena":"concert"}'
+{"risque":0.74,"vide_dans_1h":true,"version":"1.0.0"}
+HTTP 200
+
+# Même relevé avec "meteo": "neige" : refusé (avant : 500)
+$ curl -s -w '
+HTTP %{http_code}
+' -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json"     -d '{"heure":22,"jour_semaine":"mardi","vacances_scolaires":0,"jour_ferie":0,"meteo":"neige","temperature":9.5,"velos_dispo":3,"evenement_arena":"concert"}'
+{"detail":[{"type":"literal_error","loc":["body","meteo"],"msg":"Input should be 'soleil', 'nuageux' or 'pluie'","input":"neige","ctx":{"expected":"'soleil', 'nuageux' or 'pluie'"}}]}
+HTTP 422
+
+# "heure": 25 : refusé (avant : accepté)
+$ curl -s -o /dev/null -w 'HTTP %{http_code}
+' -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json"     -d '{"heure":25,"jour_semaine":"mardi","vacances_scolaires":0,"jour_ferie":0,"meteo":"pluie","temperature":9.5,"velos_dispo":3,"evenement_arena":"concert"}'
+HTTP 422
+
+# Bonus : le service ne tourne pas en root
+$ docker exec velocite-api whoami
+velocite
+```
 
 ## Deux versions
 
