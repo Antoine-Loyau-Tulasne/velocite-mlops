@@ -1,8 +1,13 @@
-numpy
-pandas
-scikit-learn
-PyYAML
-fastapi
-uvicorn
-pytest
-httpx
+# Versions épinglées (==) : la même installation aujourd'hui, dans six mois, en CI et dans Docker
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+PyYAML==6.0.4
+fastapi==0.165.2
+pydantic==2.14.4
+uvicorn==0.55.0
+pytest==9.2.0
+httpx==0.29.0
