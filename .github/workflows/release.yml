@@ -22,7 +22,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/velocite
+          images: ghcr.io/antoine-loyau-tulasne/velocite   # nom en minuscules (obligatoire)
           tags: type=semver,pattern={{version}}
       - uses: docker/build-push-action@v6
         with:
