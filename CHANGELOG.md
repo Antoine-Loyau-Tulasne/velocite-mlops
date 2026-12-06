@@ -4,6 +4,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 [SemVer](https://semver.org/lang/fr/). Métriques mesurées sur le jeu de test (269 relevés,
 `seed: 42`), identiques à chaque `./run.sh`.
 
+## [1.1.0] - 2026-12-06
+
+Un seul réglage change : `train.max_depth` passe de 8 à 4 (arbres moins profonds).
+
+| Métrique | v1.0.0 (`max_depth: 8`) | v1.1.0 (`max_depth: 4`) | Écart |
+|---|---|---|---|
+| ROC AUC | 0.8588 | 0.8628 | +0.0040 |
+| F1 | 0.5874 | 0.5882 | +0.0008 |
+| Accuracy | 0.7807 | 0.7658 | -0.0149 |
+
+### Modifié
+- `params.yaml` : `max_depth: 4`. La porte de qualité (ROC AUC ≥ 0.80, F1 ≥ 0.50) accepte
+  la nouvelle version.
+
 ## [1.0.0] - 2026-12-06
 
 Le prototype du data scientist devient un service : versionné, reproductible, testé,
