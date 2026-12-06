@@ -1,4 +1,11 @@
-# Paramètres du projet (certains ne sont pas encore lus par le code : à vous de le voir)
+# Paramètres du projet : tous sont lus par le code (src/, run.sh, tests/)
+
+donnees:
+  # Empreintes md5 des données brutes : run.sh s'arrête si un fichier a changé
+  md5:
+    data/raw/releves.csv: 085c66ad831a5ad760de91d04b73a920
+    data/raw/meteo_bercy.csv: 70918ac6a56f0bed059f9461156637cd
+
 prepare:
   test_size: 0.2
   seed: 42
@@ -7,3 +14,9 @@ train:
   n_estimators: 200
   max_depth: 8
   seed: 42
+
+# Porte de qualité : run.sh échoue si le modèle passe sous un de ces seuils
+# (justification dans le README, section « Porte de qualité »)
+seuils:
+  roc_auc: 0.80
+  f1: 0.50
