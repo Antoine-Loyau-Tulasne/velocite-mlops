@@ -81,7 +81,7 @@ uvicorn app.main:app --port 8000       # puis http://127.0.0.1:8000/docs
 Avec Docker :
 
 ```bash
-docker compose up -d --build           # construit velocite:1.0.0 (le modèle est entraîné par run.sh)
+VELOCITE_VERSION=$(cat VERSION) docker compose up -d --build   # image velocite:<VERSION>, modèle entraîné par run.sh
 docker compose ps                      # STATUS : healthy
 curl http://127.0.0.1:8000/health
 ```
