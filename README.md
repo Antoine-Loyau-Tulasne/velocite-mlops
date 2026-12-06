@@ -210,7 +210,60 @@ velocite
 **La v1.1.0 est-elle meilleure ?** Légèrement, sur les deux métriques de la porte de qualité (ROC AUC +0.004, F1 +0.001), au prix de 1,5 point d'accuracy ; l'écart reste faible sur 269 relevés de test.
 **La garderions-nous en service ?** Oui : des arbres moins profonds donnent un modèle plus simple, moins exposé au surapprentissage, sans perte sur ce qui compte pour envoyer un camion à temps ; et le retour à `velocite:1.0.0` tient en une commande.
 
-<!-- SECTION_VERSIONS -->
+### Ce qui change entre les deux versions
+
+| Version | Étiquette | Image | Réglage | ROC AUC | F1 | Accuracy |
+|---|---|---|---|---|---|---|
+| 1.0.0 | [`v1.0.0`](https://github.com/Antoine-Loyau-Tulasne/velocite-mlops/releases/tag/v1.0.0) | `velocite:1.0.0` | `max_depth: 8` | 0.8588 | 0.5874 | 0.7807 |
+| 1.1.0 | [`v1.1.0`](https://github.com/Antoine-Loyau-Tulasne/velocite-mlops/releases/tag/v1.1.0) | `velocite:1.1.0` | `max_depth: 4` | 0.8628 | 0.5882 | 0.7658 |
+
+Détail dans le [CHANGELOG](CHANGELOG.md). La v1.1.0 est passée par une branche et la pull
+request [#9](https://github.com/Antoine-Loyau-Tulasne/velocite-mlops/pull/9) (Ethan), relue et
+fusionnée par Antoine, CI verte : la porte de qualité l'accepte.
+
+### Passer de l'une à l'autre
+
+Chaque étiquette donne son image (le modèle est réentraîné à l'identique par `run.sh` pendant
+le `docker build`), et `compose.yaml` choisit l'image avec `VELOCITE_VERSION` :
+
+```bash
+git worktree add ../v1.0.0 v1.0.0 && docker build -t velocite:1.0.0 ../v1.0.0
+git worktree add ../v1.1.0 v1.1.0 && docker build -t velocite:1.1.0 ../v1.1.0
+VELOCITE_VERSION=1.1.0 docker compose up -d --no-build --wait   # mise en service de la 1.1.0
+VELOCITE_VERSION=1.0.0 docker compose up -d --no-build --wait   # retour arrière vers la 1.0.0
+```
+
+Les images sont aussi publiées sur GHCR à chaque étiquette :
+`docker pull ghcr.io/antoine-loyau-tulasne/velocite:1.1.0` (ou `:1.0.0`).
+
+Sortie réelle du job « Bascule v1.1.0 -> v1.0.0 » du
+[workflow Docker](https://github.com/Antoine-Loyau-Tulasne/velocite-mlops/actions/workflows/docker.yml)
+(lancé à chaque étiquette) :
+
+```console
+$ docker image ls velocite
+IMAGE            ID             DISK USAGE   CONTENT SIZE
+velocite:1.0.0   d3394f229c19        702MB          159MB
+velocite:1.1.0   dcd65e8df0bf        697MB          159MB
+
+$ VELOCITE_VERSION=1.1.0 docker compose up -d --no-build --wait
+ Container velocite-api Healthy
+$ docker compose ps
+NAME           IMAGE            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+velocite-api   velocite:1.1.0   "uvicorn app.main:ap…"   api       6 seconds ago   Up 6 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+$ curl -s http://127.0.0.1:8000/health
+{"status":"ok","version":"1.1.0"}
+
+$ VELOCITE_VERSION=1.0.0 docker compose up -d --no-build --wait
+ Container velocite-api Recreate
+ Container velocite-api Recreated
+ Container velocite-api Healthy
+$ docker compose ps
+NAME           IMAGE            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+velocite-api   velocite:1.0.0   "uvicorn app.main:ap…"   api       6 seconds ago   Up 5 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+$ curl -s http://127.0.0.1:8000/health
+{"status":"ok","version":"1.0.0"}
+```
 
 ## Bonus (hors programme)
 
