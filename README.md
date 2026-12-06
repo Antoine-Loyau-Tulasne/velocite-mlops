@@ -96,6 +96,7 @@ empreinte md5 des données vérifiée avant chaque exécution. `metrics.json` es
 | Version | Réglage | ROC AUC | F1 | Accuracy |
 |---|---|---|---|---|
 | v1.0.0 | `max_depth: 8` | 0.8588 | 0.5874 | 0.7807 |
+| v1.1.0 | `max_depth: 4` | 0.8628 | 0.5882 | 0.7658 |
 
 Preuve que les métriques ne changent plus : deux `./run.sh` de suite donnent le même
 `metrics.json` (même empreinte), et `git status` reste propre. La CI le vérifie aussi à chaque
@@ -205,6 +206,9 @@ velocite
 ```
 
 ## Deux versions
+
+**La v1.1.0 est-elle meilleure ?** Légèrement, sur les deux métriques de la porte de qualité (ROC AUC +0.004, F1 +0.001), au prix de 1,5 point d'accuracy ; l'écart reste faible sur 269 relevés de test.
+**La garderions-nous en service ?** Oui : des arbres moins profonds donnent un modèle plus simple, moins exposé au surapprentissage, sans perte sur ce qui compte pour envoyer un camion à temps ; et le retour à `velocite:1.0.0` tient en une commande.
 
 <!-- SECTION_VERSIONS -->
 
